@@ -1,0 +1,220 @@
+<!-- TEMPORARY - disabling the open data switch -->
+<!-- <ng-container *ngIf="model === 'licenses'">
+  <gn-ui-form-field-open-data
+    [value]="valueAsConstraints"
+    (valueChange)="valueChange.emit($event)"
+    (openDataChange)="toggleIsOpenData($event)"
+  ></gn-ui-form-field-open-data>
+</ng-container> -->
+<div class="flex flex-col h-full">
+  @if (withoutWrapper) {
+    <ng-container *ngTemplateOutlet="fieldContent"></ng-container>
+  } @else {
+    <gn-ui-form-field-wrapper
+      [label]="config.labelKey! | translate: { recordKind }"
+      [hint]="config.hintKey! | translate: { recordKind }"
+    >
+      <ng-container *ngTemplateOutlet="fieldContent"></ng-container>
+    </gn-ui-form-field-wrapper>
+  }
+</div>
+
+<ng-template #fieldContent>
+  @switch (model) {
+    @case ('title') {
+      <div class="flex flex-row flex-start items-center gap-3">
+        <textarea
+          #titleInput
+          cdkTextareaAutosize
+          #autosize="cdkTextareaAutosize"
+          cdkAutosizeMinRows="1"
+          data-test="recordTitleInput"
+          class="grow font-title text-3xl font-normal overflow-hidden text-black/80"
+          [value]="valueAsString"
+          (change)="valueChange.emit($event.target.value)"
+          [placeholder]="
+            'editor.record.form.field.title.placeholder'
+              | translate: { recordKind }
+          "
+        ></textarea>
+        <div class="flex flex-row justify-between self-start mt-0.5">
+          <ng-icon
+            name="matEditOutline"
+            size="16"
+            class="m-2 cursor-pointer"
+            (click)="focusTitleInput()"
+          ></ng-icon>
+          @if (config.hintKey) {
+            <ng-icon
+              name="matHelpOutline"
+              size="16"
+              class="m-2"
+              [matTooltip]="config.hintKey! | translate: { recordKind }"
+              matTooltipPosition="above"
+            ></ng-icon>
+          }
+        </div>
+      </div>
+    }
+    @case ('abstract') {
+      <gn-ui-form-field-rich
+        [label]="config.labelKey! | translate: { recordKind }"
+        [hint]="config.hintKey! | translate: { recordKind }"
+        [value]="valueAsString"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-rich>
+    }
+    @case ('overviews') {
+      <gn-ui-form-field-overviews
+        [metadataUuid]="uniqueIdentifier"
+        [recordKind]="recordKind"
+        [value]="valueAsOverviews"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-overviews>
+    }
+    @case ('resourceIdentifiers') {
+      <gn-ui-form-field-simple
+        [type]="'text'"
+        [value]="valueAsResourceIdentifierCode"
+        (valueChange)="handleResourceIdentifierChange($event)"
+      ></gn-ui-form-field-simple>
+    }
+    @case ('resourceCreated') {
+      <gn-ui-form-field-date
+        [value]="valueAsDate"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-date>
+    }
+    @case ('resourceUpdated') {
+      <gn-ui-form-field-date
+        [value]="valueAsDate"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-date>
+    }
+    @case ('updateFrequency') {
+      <gn-ui-form-field-update-frequency
+        [value]="valueAsUpdateFrequency"
+        (valueChange)="valueChange.emit($event)"
+        [recordKind]="recordKind"
+      ></gn-ui-form-field-update-frequency>
+    }
+    @case ('associatedRecords') {
+      <gn-ui-form-field-associated-records
+        [value]="valueAsAssociatedRecords"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-associated-records>
+    }
+    @case ('temporalExtents') {
+      <gn-ui-form-field-temporal-extents
+        [value]="valueAsTemporalExtents"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-temporal-extents>
+    }
+    @case ('featureTypeDescriptions') {
+      <gn-ui-form-field-feature-catalog
+        [value]="valueAsFeatureTypes"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-feature-catalog>
+    }
+    @case ('spatialExtents') {
+      <gn-ui-form-field-spatial-extent></gn-ui-form-field-spatial-extent>
+    }
+    @case ('keywords') {
+      <gn-ui-form-field-keywords
+        [value]="valueAsKeywords"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-keywords>
+    }
+    @case ('topics') {
+      <gn-ui-form-field-topics
+        [value]="valueAsTopics"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-topics>
+    }
+    @case ('licenses') {
+      <gn-ui-form-field-license
+        [label]="config.labelKey! | translate: { recordKind }"
+        [recordLicences]="valueAsConstraints"
+        (recordLicencesChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-license>
+    }
+
+    <!-- TODO: merge these cases together when migrated to angular 21 -->
+    @case ('legalConstraints') {
+      <gn-ui-form-field-constraints
+        [label]="config.labelKey"
+        [value]="valueAsConstraints"
+        [constraintType]="model"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-constraints>
+    }
+    @case ('securityConstraints') {
+      <gn-ui-form-field-constraints
+        [label]="config.labelKey"
+        [value]="valueAsConstraints"
+        [constraintType]="model"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-constraints>
+    }
+    @case ('otherConstraints') {
+      <gn-ui-form-field-constraints
+        [label]="config.labelKey"
+        [value]="valueAsConstraints"
+        [constraintType]="model"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-constraints>
+    }
+
+    @case ('contactsForResource') {
+      <gn-ui-form-field-contacts-for-resource
+        [value]="valueAsIndividuals"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-contacts-for-resource>
+    }
+    @case ('contacts') {
+      <gn-ui-form-field-contacts
+        [value]="valueAsIndividuals"
+        [modelSpecifier]="modelSpecifier"
+        (valueChange)="valueChange.emit($event)"
+      ></gn-ui-form-field-contacts>
+    }
+    @case ('onlineResources') {
+      @if (modelSpecifier === 'onlineResourceType:!link') {
+        <gn-ui-form-field-online-resources
+          [metadataUuid]="uniqueIdentifier"
+          [value]="valueAsOnlineResources"
+          (valueChange)="valueChange.emit($event)"
+        ></gn-ui-form-field-online-resources>
+      } @else if (modelSpecifier === 'onlineResourceType:link') {
+        <gn-ui-form-field-online-link-resources
+          [metadataUuid]="uniqueIdentifier"
+          [value]="valueAsOnlineResources"
+          (valueChange)="valueChange.emit($event)"
+        ></gn-ui-form-field-online-link-resources>
+      } @else if (modelSpecifier === 'onlineResourceType:singleLink') {
+        <gn-ui-form-field-online-single-link-resource
+          [value]="valueAsOnlineResources"
+          (valueChange)="valueChange.emit($event)"
+        ></gn-ui-form-field-online-single-link-resource>
+      }
+    }
+    @case ('flags') {
+      <gn-ui-form-field-record-flag
+        [flagName]="recordFlag"
+        [labelKey]="config.labelKey"
+        [hintKey]="config.hintKey"
+      ></gn-ui-form-field-record-flag>
+    }
+  }
+
+  @if (!model) {
+    @switch (componentName) {
+      @case ('form-field-constraints-shortcuts') {
+        <gn-ui-form-field-constraints-shortcuts></gn-ui-form-field-constraints-shortcuts>
+      }
+      @case ('form-field-spatial-toggle') {
+        <gn-ui-form-field-spatial-toggle></gn-ui-form-field-spatial-toggle>
+      }
+    }
+  }
+</ng-template>

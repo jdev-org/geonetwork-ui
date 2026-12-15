@@ -1,0 +1,43 @@
+{
+  "$schema": "../node_modules/ng-packagr/ng-package.schema.json",
+  "lib": {
+    "entryFile": "./index.ts"
+  },
+  "dest": "./dist",
+  "allowedNonPeerDependencies": [
+    "@biesbjerg/ngx-translate-extract-marker",
+    "@camptocamp/ogc-client",
+    "@duckdb/duckdb-wasm",
+    "@geospatial-sdk/core",
+    "@geospatial-sdk/geocoding",
+    "@geospatial-sdk/legend",
+    "@geospatial-sdk/openlayers",
+    "@ltd/j-toml",
+    "@messageformat/core",
+    "@ng-icons/core",
+    "@ng-icons/iconoir",
+    "@ng-icons/material-icons",
+    "@ng-icons/tabler-icons",
+    "@rgrove/parse-xml",
+    "apache-arrow",
+    "chart.js",
+    "chroma-js",
+    "date-fns",
+    "document-register-element",
+    "duration-relativetimeformat",
+    "embla-carousel",
+    "flag-icons",
+    "geojson-validation",
+    "jsonpointer",
+    "marked",
+    "ngx-dropzone",
+    "ngx-translate-messageformat-compiler",
+    "ol",
+    "proj4",
+    "rdflib",
+    "semver",
+    "tippy.js",
+    "tslib",
+    "xlsx"
+  ]
+}

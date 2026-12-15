@@ -1,0 +1,31 @@
+<div
+  class="flex h-full items-center"
+  [class]="extraClass"
+  (click)="openFileSelector()"
+>
+  <ngx-dropzone
+    class="flex-1 overflow-hidden"
+    [multiple]="false"
+    [disableClick]="true"
+    [accept]="accept"
+    [maxFileSize]="maxFileSizeBytes"
+    [style.background-color]="dropzoneBackgroundColor"
+    (change)="selectFile($event)"
+  >
+    @if (!fileName || !showFileName) {
+      <div [class]="textClass">
+        {{ placeholder }}
+      </div>
+    }
+
+    @if (fileName && showFileName) {
+      <div [class]="textClass">
+        {{ fileName }}
+      </div>
+    }
+  </ngx-dropzone>
+
+  @if (icon) {
+    <ng-icon [name]="icon" class="shrink-0 text-gray-950"></ng-icon>
+  }
+</div>
