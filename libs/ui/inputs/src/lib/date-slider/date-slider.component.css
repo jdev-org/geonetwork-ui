@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+mat-slider {
+  width: calc(100% - 16px);
+}

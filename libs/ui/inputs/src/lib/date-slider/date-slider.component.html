@@ -1,0 +1,32 @@
+@if (hasValidRange()) {
+  <div class="flex justify-between gap-2 font-medium">
+    <span>{{ formatPosition(startPosition()) }}</span>
+    <span>{{ formatPosition(endPosition()) }}</span>
+  </div>
+  <mat-slider
+    [max]="maxPosition() || 1"
+    [disabled]="maxPosition() === 0"
+    [showTickMarks]="step() !== 'day' && maxPosition() > 0"
+    [displayWith]="formatPosition"
+  >
+    <input
+      matSliderStartThumb
+      #startThumb="matSliderRangeThumb"
+      data-test="date-slider-start-thumb"
+      [value]="startPosition()"
+      [attr.aria-label]="'daterange.filter.from' | translate"
+      (valueChange)="selectStart($event)"
+    />
+    <input
+      matSliderEndThumb
+      data-test="date-slider-end-thumb"
+      [value]="endPosition()"
+      [attr.aria-label]="'daterange.filter.to' | translate"
+      (valueChange)="selectEnd($event)"
+    />
+  </mat-slider>
+  <div class="flex justify-between gap-2 text-sm">
+    <span>{{ formatBound(minDate()) }}</span>
+    <span>{{ formatBound(maxDate()) }}</span>
+  </div>
+}
