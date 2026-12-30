@@ -22,13 +22,15 @@ import { MockBuilder, MockProvider, ngMocks } from 'ng-mocks'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { Extent } from '@geospatial-sdk/core/dist/model'
 import { Component, Input, output } from '@angular/core'
-import { MapContext } from '@geospatial-sdk/core'
+import { computeMapContextDiff, MapContext } from '@geospatial-sdk/core'
 import type { Feature, FeatureCollection } from 'geojson'
 import { MapContainerComponent } from '@geonetwork-ui/ui/map'
 import { Collection } from 'ol'
 import { Interaction } from 'ol/interaction.js'
 import { StacItemsResultGridComponent } from '@geonetwork-ui/ui/elements'
+import { DateSliderComponent } from '@geonetwork-ui/ui/inputs'
 import { bboxToGeometry } from '@geonetwork-ui/util/shared'
+import { addDays, startOfDay } from 'date-fns'
 
 const STAC_ITEMS_PER_PAGE = 12
 
@@ -132,6 +134,7 @@ describe('StacViewComponent', () => {
   beforeEach(() =>
     MockBuilder(StacViewComponent)
       .keep(StacItemsResultGridComponent)
+      .keep(DateSliderComponent)
       .replace(MapContainerComponent, MockMapContainerComponent)
   )
 
@@ -218,6 +221,7 @@ describe('StacViewComponent', () => {
         start: null,
         end: null,
       })
+      expect(ngMocks.find('gn-ui-date-slider', null)).toBeNull()
     })
 
     it('should set current page URL from STAC links', () => {
@@ -230,6 +234,73 @@ describe('StacViewComponent', () => {
   })
 
   describe('onTemporalExtentChange', () => {
+    it('updates the displayed footprints when the start thumb narrows the range', fakeAsync(() => {
+      const newStart = startOfDay(addDays(mockTemporalExtent.start, 1))
+      const initialItem = {
+        ...mockStacDocument.features[0],
+        collection: 'collection',
+        type: 'Feature' as const,
+        properties: { datetime: mockTemporalExtent.start.toISOString() },
+        geometry: null,
+        links: [],
+        bbox: [1, 2, 3, 4] as [number, number, number, number],
+      }
+      const remainingItem = {
+        ...initialItem,
+        id: 'later-item',
+        properties: { datetime: newStart.toISOString() },
+        bbox: [5, 6, 7, 8] as [number, number, number, number],
+      }
+      const api = jest.mocked(TestBed.inject(DataService).getItemsFromStacApi)
+      api
+        .mockResolvedValueOnce({
+          ...mockStacDocument,
+          type: 'FeatureCollection',
+          features: [initialItem, remainingItem],
+        })
+        .mockResolvedValueOnce({
+          ...mockStacDocument,
+          type: 'FeatureCollection',
+          features: [remainingItem],
+        })
+
+      component = createTestComponent()
+      tick(500)
+      fixture.detectChanges()
+      const map = ngMocks.findInstance(MockMapContainerComponent)
+      const initialContext = map.context
+      const thumb = ngMocks.find('[data-test="date-slider-start-thumb"]')
+        .nativeElement as HTMLInputElement
+
+      thumb.value = '1'
+      thumb.dispatchEvent(new Event('input'))
+      thumb.dispatchEvent(new Event('change'))
+      fixture.detectChanges()
+      tick(500)
+      fixture.detectChanges()
+
+      expect(api).toHaveBeenLastCalledWith('http://example.com/stac', {
+        limit: STAC_ITEMS_PER_PAGE,
+        datetime: { start: newStart, end: mockTemporalExtent.end },
+      })
+      const diff = computeMapContextDiff(map.context, initialContext)
+      expect(diff.layersChanged).toEqual([
+        expect.objectContaining({
+          layer: expect.objectContaining({
+            id: 'stac-item-extents',
+            data: {
+              type: 'FeatureCollection',
+              features: [
+                expect.objectContaining({
+                  geometry: bboxToGeometry(remainingItem.bbox),
+                }),
+              ],
+            },
+          }),
+        }),
+      ])
+    }))
+
     it('should update current temporal extent', () => {
       component = createTestComponent()
 
@@ -240,6 +311,35 @@ describe('StacViewComponent', () => {
       component.onTemporalExtentChange(newExtent)
 
       expect(component.filterState$.value.temporalExtent).toEqual(newExtent)
+    })
+
+    it('synchronizes the date slider with the temporal filter', () => {
+      component = createTestComponent()
+      const start = new Date('2021-01-01')
+      const end = new Date('2022-12-31')
+      component.onTemporalExtentChange({ start, end })
+      fixture.detectChanges()
+
+      const slider = ngMocks.findInstance(DateSliderComponent)
+      expect(slider.minDate()).toEqual(mockTemporalExtent.start)
+      expect(slider.maxDate()).toEqual(mockTemporalExtent.end)
+      expect(slider.temporalExtent()).toEqual({ start, end })
+
+      const nextExtent = {
+        start: new Date('2022-01-01'),
+        end: new Date('2023-01-01'),
+      }
+      slider.temporalExtent.set(nextExtent)
+      fixture.detectChanges()
+
+      expect(component.filterState$.value.temporalExtent).toEqual(nextExtent)
+      expect(
+        ngMocks.input(ngMocks.find('gn-ui-date-range-inputs'), 'temporalExtent')
+      ).toEqual(nextExtent)
+
+      component.onResetFilters()
+      fixture.detectChanges()
+      expect(slider.temporalExtent()).toEqual(mockTemporalExtent)
     })
   })
 

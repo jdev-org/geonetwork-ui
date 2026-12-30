@@ -15,6 +15,7 @@ import {
 import {
   ButtonComponent,
   DateRangeInputsComponent,
+  DateSliderComponent,
   CheckToggleComponent,
 } from '@geonetwork-ui/ui/inputs'
 import {
@@ -103,6 +104,7 @@ export interface StacFilterState {
     TranslatePipe,
     StacItemsResultGridComponent,
     DateRangeInputsComponent,
+    DateSliderComponent,
     MapContainerComponent,
     CheckToggleComponent,
     PreviousNextButtonsComponent,
