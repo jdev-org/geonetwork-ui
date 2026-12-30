@@ -1,0 +1,25 @@
+<input
+  #input
+  class="gn-ui-text-input"
+  [class]="extraClass()"
+  [ngClass]="{
+    'border-red-400 focus:border-red-800 hover:border-red-800 text-red-800':
+      !isValid(),
+  }"
+  [type]="type()"
+  [(ngModel)]="inputModel"
+  (change)="handleChange($event)"
+  (input)="handleChange($event)"
+  [placeholder]="placeholder()"
+  [attr.aria-label]="placeholder()"
+  [attr.required]="required() || null"
+  [disabled]="disabled()"
+  [attr.list]="suggestions().length ? suggestionsId : null"
+/>
+@if (suggestions().length) {
+  <datalist [id]="suggestionsId">
+    @for (suggestion of suggestions(); track suggestion) {
+      <option [value]="suggestion"></option>
+    }
+  </datalist>
+}

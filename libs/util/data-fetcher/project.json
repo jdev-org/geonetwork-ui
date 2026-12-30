@@ -1,0 +1,23 @@
+{
+  "name": "util-data-fetcher",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/util/data-fetcher/src",
+  "projectType": "library",
+  "tags": ["type:util", "scope:shared"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["libs/util/data-fetcher/**/*.ts"]
+      },
+      "outputs": ["{options.outputFile}"]
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/util/data-fetcher"],
+      "options": {
+        "jestConfig": "libs/util/data-fetcher/jest.config.ts"
+      }
+    }
+  }
+}

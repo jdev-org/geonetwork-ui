@@ -1,0 +1,21 @@
+<div class="flex flex-col gap-4">
+  <gn-ui-autocomplete
+    [placeholder]="placeholder"
+    [displayWithFn]="displayWithFn"
+    [action]="autoCompleteAction"
+    (itemSelected)="handleItemSelection($event)"
+    [preventCompleteOnSelection]="false"
+    [minCharacterCount]="1"
+    [allowSubmit]="false"
+    [clearOnSelection]="true"
+  ></gn-ui-autocomplete>
+  <div class="flex gap-2 flex-wrap">
+    @for (keyword of keywords; track keyword) {
+      <gn-ui-keyword-badge
+        [keyword]="keyword"
+        [editable]="true"
+        (keywordRemove)="removeKeyword($event)"
+      ></gn-ui-keyword-badge>
+    }
+  </div>
+</div>
